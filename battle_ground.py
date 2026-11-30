@@ -266,7 +266,7 @@ def rps(player: Player, enemy: Enemy) -> int:
     """
 
     # Ask the player to choose Rock, Paper, or Scissors.
-    player_rps_choice = ...
+    player_rps_choice = input(RPS_MESSAGE)
 
     # Validate the player's choice.
     while player_rps_choice not in VALID_RPS_CHOICES:
@@ -401,7 +401,7 @@ def battle(player: Player):
     while not fights_over:
 
         # Choice "1" means fight.
-        if fight_run_choice == 1:
+        if fight_run_choice == '1':
 
             # Play one RPS round.
             rps_outcome = rps(player, enemy)
@@ -410,7 +410,7 @@ def battle(player: Player):
             handle_outcome(rps_outcome, player, enemy)
 
         # Choice "2" means run.
-        elif fight_run_choice == 2:
+        elif fight_run_choice == '2':
 
             # Display the flee message.
             flee()
