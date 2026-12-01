@@ -72,10 +72,10 @@ def rest(player: Player):
             print("You leave the inn.")
             is_player_inning = False
        
-        input("Press Enter to continue.")
-            else:
-                print("You dont have enough gold to rest.")
-            message = INN_MESSAGE(
+            input("Press Enter to continue.")
+        else:
+            print("You dont have enough gold to rest.")
+            message = INN_MESSAGE
 
             # Check whether the player has enough gold.
             # HINT: look at the player class' attributes.
