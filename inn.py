@@ -14,6 +14,25 @@ from constants import INN_PRICE
 
 
 def rest(player: Player):
+    message = INN_MESSAGE
+
+    while True:
+        choice = input(message) .strip()
+
+        if choice not in VALID_INN_CHOICES:
+            message = INN_REPEAT_MESSAGE
+            continue
+
+        if choice == "2":  #leave
+            return
+
+            if player.gold >= INN_PRICE:
+                player.gold -= INN_PRICE
+                player.health = player.max_health
+                print("You ressted and restored your health.")
+            else:
+                print("You dont have enough gold to rest.")
+            message = INN_MESSAGE
     """
     Allow the player to visit the inn and restore their health.
 
