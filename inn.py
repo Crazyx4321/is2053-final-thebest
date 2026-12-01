@@ -62,7 +62,7 @@ def rest(player: Player):
         # Choice "1" means the player wants to rest.
         if player_inn_choice == "1":
             if player.gold >= INN_PRICE:
-                player.gold -= INN_PRICE
+                player.pay_gold -= INN_PRICE
                 player.health = player.max_health
                 print("You rested and restored your health.")
             else:
@@ -73,37 +73,21 @@ def rest(player: Player):
             is_player_inning = False
        
         input("Press Enter to continue.")
-        
-    while True:
-        choice = input(INN_MESSAGE) .strip()
-
-
-        if choice not in VALID_INN_CHOICES:
-            message = INN_REPEAT_MESSAGE
-            continue
-
-        if choice == "2":  #leave
-            return
-
-            if player.gold >= INN_PRICE:
-                player.gold -= INN_PRICE
-                player.health = player.max_health
-                print("You ressted and restored your health.")
             else:
                 print("You dont have enough gold to rest.")
             message = INN_MESSAGE(
 
             # Check whether the player has enough gold.
             # HINT: look at the player class' attributes.
-            if ...:
+            if player.gold >= INN_PRICE:
 
                 # Pay for the room.
                 # HINT: Look at the methods available in the Player class.
-                ...
+                player.gold -= INN_PRICE
 
                 # Restore the player's health to full.
                 # HINT: Look at the methods available in the Player class.
-                ...
+                player.health = player.max_health
 
                 print("You stay the night at the inn.")
                 print("Your health is back to full!")
@@ -113,13 +97,13 @@ def rest(player: Player):
                 print("You leave the inn.")
 
                 # End the inn loop.
-                is_player_inning = ...
+                is_player_inning = False
 
         # Choice "2" means the player wants to leave.
-        elif ...:
+        elif player_inn_choice == "2":
             print("You leave the inn.")
 
             # End the inn loop.
-            is_player_inning = ...
+            is_player_inning = False
 
         input("Press Enter to continue...")
