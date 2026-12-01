@@ -3,7 +3,7 @@
 # Complete each function below according to its docstring.
 # Do not change the provided function names or parameters.
 # ============================================================
-
+# Xavier been done this shit dont change 
 import sys
 import random
 
