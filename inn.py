@@ -14,26 +14,8 @@ from constants import INN_PRICE
 
 
 def rest(player: Player):
-    message = INN_MESSAGE
-
-    while True:
-        choice = input(message) .strip()
-
-        if choice not in VALID_INN_CHOICES:
-            message = INN_REPEAT_MESSAGE
-            continue
-
-        if choice == "2":  #leave
-            return
-
-            if player.gold >= INN_PRICE:
-                player.gold -= INN_PRICE
-                player.health = player.max_health
-                print("You ressted and restored your health.")
-            else:
-                print("You dont have enough gold to rest.")
-            message = INN_MESSAGE
     """
+    
     Allow the player to visit the inn and restore their health.
 
     The function should:
@@ -71,14 +53,45 @@ def rest(player: Player):
     while is_player_inning:
 
         # Ask the player whether they want to rest or leave.
-        player_inn_choice = ...
+        player_inn_choice = input(INN_MESSAGE).strip()
 
         # Validate the player's choice.
-        while ...:
-            player_inn_choice = ...
+        while player_inn_choice not in VALID_INN_CHOICES:
+            player_inn_choice = input(INN_REPEAT_MESSAGE).strip()
 
         # Choice "1" means the player wants to rest.
-        if ...:
+        if player_inn_choice == "1":
+            if player.gold >= INN_PRICE:
+                player.gold -= INN_PRICE
+                player.health = player.max_health
+                print("You rested and restored your health.")
+            else:
+                print("You cannot afford this inn.")
+                is_player_inning = False
+        else:
+            print("You leave the inn.")
+            is_player_inning = False
+       
+        input("Press Enter to continue.")
+        
+    while True:
+        choice = input(INN_MESSAGE) .strip()
+
+
+        if choice not in VALID_INN_CHOICES:
+            message = INN_REPEAT_MESSAGE
+            continue
+
+        if choice == "2":  #leave
+            return
+
+            if player.gold >= INN_PRICE:
+                player.gold -= INN_PRICE
+                player.health = player.max_health
+                print("You ressted and restored your health.")
+            else:
+                print("You dont have enough gold to rest.")
+            message = INN_MESSAGE(
 
             # Check whether the player has enough gold.
             # HINT: look at the player class' attributes.
