@@ -18,6 +18,7 @@ class Player:
         self.has_paper_armor = False
         self.has_sharpened_scissors = False
         self.has_crown = False
+        self.win_counter = 0
 
     def take_damage(self, dmg:int):
         self.health -= dmg
@@ -53,5 +54,13 @@ class Enemy:
     def rps_choice(self):
         return random.randint(1,3)
     
+    def take_damage(self, dmg:int):
+        self.health -= dmg
+class Boss:
+    def __init__(self)
+        self.name = "Dan Schumacher"
+        self.health = 40
+        self.min_damage = 15
+        self.max_damage = 25
     def take_damage(self, dmg:int):
         self.health -= dmg

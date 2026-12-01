@@ -206,3 +206,10 @@ Enter "4" for Crown of the Three Hands
 Enter "5" to leave the shop
 
 """
+
+ENEMY_CHOICES = [
+    "Urkel"
+    "Godzilla"
+    "King Kong"
+    "Clarg'ar"
+]

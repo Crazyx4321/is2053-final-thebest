@@ -322,6 +322,7 @@ def defeat():
     sys.exit()
 
 
+
 def victory(player: Player, enemy: Enemy):
     """
     Handle the player winning the battle.
@@ -349,6 +350,7 @@ def victory(player: Player, enemy: Enemy):
 
     # Add the reward to the player's money.
     player.money += gold
+    player.win_counter += 1
 
 
 #######################################################
@@ -380,6 +382,7 @@ def battle(player: Player):
     Args:
         player: The Player object representing the current player.
     """
+    if player.win_counter == 3:
 
     # Create the enemy for this battle.
     enemy = Enemy(
