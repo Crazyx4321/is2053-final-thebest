@@ -56,11 +56,3 @@ class Enemy:
     
     def take_damage(self, dmg:int):
         self.health -= dmg
-class Boss:
-    def __init__(self):
-        self.name = "Dan Schumacher"
-        self.health = 40
-        self.min_damage = 15
-        self.max_damage = 25
-    def take_damage(self, dmg:int):
-        self.health -= dmg
