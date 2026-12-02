@@ -382,7 +382,6 @@ def battle(player: Player):
     Args:
         player: The Player object representing the current player.
     """
-    if player.win_counter == 3:
 
     # Create the enemy for this battle.
     enemy = Enemy(
