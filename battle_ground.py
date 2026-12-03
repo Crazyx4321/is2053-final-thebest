@@ -16,7 +16,9 @@ from text import (
     RPS_REPEAT_MESSAGE,
 )
 from constants import RPS_MAP
-
+from constants import AMBUSH_POOL, ENCOUNTER_CHANCE
+from game_utils import Boss
+from Bounty import complete_bounty 
 
 
 # THIS FILE IS DONE, COMPLETED BY CORBIN DO NOT EDIT
@@ -337,33 +339,24 @@ def defeat():
 
 
 
-def victory(player: Player, enemy: Enemy):
-    """
-    Handle the player winning the battle.
+def victory(player: Player, enemy: Enemy, encounter_type="regular", bounty_id=None):
+    print(f"\nYou have defeated {enemy.name}!")
 
-    The function should:
-    1. Display a message identifying the defeated enemy.
-    2. Generate a random gold reward from 5 through 10.
-    3. Display the amount of gold earned.
-    4. Add the gold reward to the player's money.
+    if encounter_type == "bounty":
+        gold = complete_bounty(player, bounty_id)
+        print(f"Bounty reward: {gold} gold!")
+    elif encounter_type == "boss":
+        player.professor_defeated = True
+        player.has_crown = True
+        print("The Professor gives up the Crown of the Three Hands!")
+    else:
+        if encounter_type == "ambush":
+            gold = random.randint(1, 3)
+        else:
+            gold = random.randint(5, 10)
+        player.money += gold
+        print(f"You earned {gold} gold!")
 
-    Args:
-        player: The Player object representing the current player.
-        enemy: The defeated Enemy object.
-    """
-
-    print()
-
-    # Display the defeated enemy's name.
-    print(f"You have defeated {enemy.name}!")
-
-    # Generate a random reward from 5 through 10 gold.
-    gold = random.randint(5, 10)
-
-    print(f"You earned {gold} gold!")
-
-    # Add the reward to the player's money.
-    player.money += gold
     player.win_counter += 1
 
 
@@ -372,82 +365,136 @@ def victory(player: Player, enemy: Enemy):
 #######################################################
 
 def battle(player: Player):
-    """
-    Run one complete battle encounter.
-
-    The function should:
-    1. Create an Enemy named "Clarg'ar" with:
-       - 6 health
-       - minimum damage of 1
-       - maximum damage of 3
-    2. Ask the player once whether they want to fight or run.
-    3. If the player runs:
-       - call flee()
-       - end the battle
-    4. If the player fights:
-       - repeatedly play Rock-Paper-Scissors rounds
-       - apply the result of each round
-       - check whether the player or enemy has been defeated
-    5. If the player chooses to fight, continue until either the player or enemy has health of 0 or less.
-    6. If the player is defeated, call defeat().
-    7. If the enemy is defeated, call victory().
-    8. Pause before returning to the town.
-
-    Args:
-        player: The Player object representing the current player.
-    """
-
-    # Create the enemy for this battle.
     enemy = Enemy(
         name="Clarg'ar",
         health=6,
         min_damage=1,
         max_damage=3
     )
+    return run_encounter(player, enemy, "regular")
 
-    # Ask the player whether they want to fight or run.
-    fight_run_choice = fight_or_run(player, enemy)
+def boss_unlocked(player: Player) -> bool:
+    return (
+        len(player.active_bounties) == 3
+        and len(set(player.active_bounties)) == 3
+        and all(
+            bounty_id in player.completed_bounties
+            for bounty_id in player.active_bounties
+        )
+    )
 
-    # Start by assuming that the fight is still going
-    # and that there is no winner yet.
-    fights_over = False
-    winner = ""
 
-    # Continue until the battle ends.
-    while not fights_over:
+def choose_enemy_move(player: Player, enemy: Enemy) -> int:
+    if enemy.behavior == "professor":
+        if not enemy.phase_two and enemy.health * 2 < enemy.max_health:
+            enemy.phase_two = True
+            print("\nPHASE 2: The Professor opens his gradebook!")
+            print("He is now studying your moves from every battle.")
 
-        # Choice "1" means fight.
-        if fight_run_choice == '1':
+        if enemy.phase_two:
+            highest_count = max(player.move_counts.values())
+            if highest_count == 0:
+                return random.randint(1, 3)
 
-            # Play one RPS round.
-            rps_outcome = rps(player, enemy)
+            favorite_moves = [
+                move for move, count in player.move_counts.items()
+                if count == highest_count
+            ]
+            favorite = random.choice(favorite_moves)
+            counters = {1: 2, 2: 3, 3: 1}
+            return counters[favorite]
 
-            # Apply damage based on the outcome.
-            handle_outcome(rps_outcome, player, enemy)
+        return random.randint(1, 3)
 
-        # Choice "2" means run.
-        elif fight_run_choice == '2':
+    if enemy.behavior == "mimic":
+        if enemy.previous_player_move is not None:
+            if random.random() < 0.75:
+                return enemy.previous_player_move
+        return random.randint(1, 3)
 
-            # Display the flee message.
-            flee()
+    if enemy.behavior == "oracle":
+        if enemy.previous_player_move is not None:
+            if random.random() < 0.60:
+                counters = {1: 2, 2: 3, 3: 1}
+                return counters[enemy.previous_player_move]
+        return random.randint(1, 3)
 
-            # End the battle loop.
-            fights_over = True
-            break
+    favorite_moves = {
+        "rock_fan": 1,
+        "paper_fan": 2,
+        "scissors_fan": 3,
+    }
+    if enemy.behavior in favorite_moves:
+        if random.random() < 0.60:
+            return favorite_moves[enemy.behavior]
 
-        # Check whether either character has reached zero health.
-        fights_over, winner = check_if_win_or_dead(player, enemy)
+    return random.randint(1, 3)
 
-        # Pause between rounds if the battle is still going.
-        if not fights_over:
-            input("Press Enter to continue...")
+def run_encounter(player: Player, enemy: Enemy, encounter_type, bounty_id=None):
+    if encounter_type not in ("regular", "bounty", "ambush", "boss"):
+        raise ValueError("Unknown encounter type")
 
-    # Handle the final result.
-    if winner == "player":
-        victory(player,enemy)
+    is_boss = isinstance(enemy, Boss) or enemy.behavior == "professor"
+    if is_boss or encounter_type == "boss":
+        if not isinstance(enemy, Boss) or encounter_type != "boss":
+            print("The Professor must be challenged through the boss option.")
+            return "fled"
+        if not boss_unlocked(player):
+            print("The Professor is locked. Complete all 3 active bounties first.")
+            return "fled"
+        if player.professor_defeated:
+            print("You already defeated The Professor.")
+            return "fled"
 
-    elif winner == "enemy":
+    if encounter_type == "bounty":
+        if bounty_id not in player.active_bounties:
+            print("That bounty is not active.")
+            return "fled"
+        if bounty_id in player.completed_bounties:
+            print("That bounty is already completed.")
+            return "fled"
+
+    if player.health <= 0:
         defeat()
 
-    # Pause before returning to town.
-    input("Press Enter to continue...")
+    enemy.previous_player_move = None
+    enemy.answer_key_used = False
+    enemy.phase_two = False
+
+    if fight_or_run(player, enemy) == "2":
+        flee()
+        input("Press Enter to continue...")
+        return "fled"
+
+    while True:
+        print(f"\nYour health: {player.health}/{player.max_health}")
+        print(f"{enemy.name}: {enemy.health}/{enemy.max_health} health")
+        outcome = rps(player, enemy)
+        handle_outcome(outcome, player, enemy)
+        fights_over, winner = check_if_win_or_dead(player, enemy)
+
+        if fights_over:
+            if winner == "enemy":
+                defeat()
+            victory(player, enemy, encounter_type, bounty_id)
+            input("Press Enter to continue...")
+            return "victory"
+
+        input("Press Enter to continue...")
+
+
+def maybe_ambush(player: Player) -> bool:
+    if random.random() >= ENCOUNTER_CHANCE:
+        return True
+
+    details = random.choice(AMBUSH_POOL)
+    print(f"\nAMBUSH! {details['name']}")
+    print(details["description"])
+    enemy = Enemy(
+        name=details["name"],
+        health=details["health"],
+        min_damage=details["min_damage"],
+        max_damage=details["max_damage"]
+    )
+    result = run_encounter(player, enemy, "ambush")
+    return result == "victory"
