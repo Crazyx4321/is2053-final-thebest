@@ -5,6 +5,8 @@
 # ============================================================
 
 from game_utils import Player
+from battle_ground import maybe_ambush
+from constants import EXAM_ANSWER_KEY_PRICE
 from text import (
     STORE_MESSAGE,
     VALID_STORE_CHOICES,
@@ -87,143 +89,60 @@ def shop(player: Player):
 
     # Keep displaying the store until the player chooses to leave
     # or purchases the crown.
-    still_shopping = True
+    if not maybe_ambush(player):
+        return
 
-    while still_shopping:
+    while True:
+        choice = input(STORE_MESSAGE)
+        while choice not in VALID_STORE_CHOICES:
+            choice = input(STORE_REPEAT_MESSAGE)
 
-        # Ask the player what they would like to buy.
-        player_store_choice = input(STORE_MESSAGE)
+        if choice == "5":
+            print("You leave the shop.")
+            return
 
-        # Validate the player's choice.
-        while player_store_choice not in VALID_STORE_CHOICES:
-            player_store_choice = input(STORE_REPEAT_MESSAGE)
-
-        # ----------------------------------------------------
-        # CHOICE 1: WEIGHTED ROCK
-        # ----------------------------------------------------
-        if player_store_choice == '1':
-
-            # First, check whether the player already owns it.
+        if choice == "1":
             if player.has_weighted_rock:
                 print("You already own a Weighted Rock!")
-
-            # Otherwise, check whether the player can afford it.
-            elif player.money >= ROCK_PRICE:
-
-                # Subtract the price from the player's money.
-                # HINT: Look at the Player methods in game_utils.py.
-                player.pay_gold(ROCK_PRICE)
-
-                # Mark the item as owned.
-                player.has_weighted_rock = True
-
-                # Apply the minimum-damage bonus.
-                # HINT: Look at the Player methods in game_utils.py.
-                player.update_min_dmg(ROCK_MIN_DAMAGE_BONUS)
-
-                print("You bought a Weighted Rock!")
-                print(
-                    f"Your minimum damage has increased to "
-                    f"{player.min_damage}."
-                )
-
-            else:
+            elif player.money < ROCK_PRICE:
                 print("You do not have enough gold.")
+            else:
+                player.pay_gold(ROCK_PRICE)
+                player.has_weighted_rock = True
+                player.update_min_dmg(ROCK_MIN_DAMAGE_BONUS)
+                print(f"You bought a Weighted Rock! Minimum damage: {player.min_damage}")
 
-        # ----------------------------------------------------
-        # CHOICE 2: PAPER ARMOR
-        # ----------------------------------------------------
-        elif player_store_choice == '2':
-
+        elif choice == "2":
             if player.has_paper_armor:
                 print("You already own Paper Armor!")
-
-            elif player.money >= PAPER_PRICE:
-
-                # Pay for the item.
-                player.money -= PAPER_PRICE
-
-                # Mark the item as owned.
-                player.has_paper_armor = True
-
-                # Apply the maximum-health bonus.
-                player.update_max_health(PAPER_MAX_HEALTH_BONUS)
-
-                print("You bought Paper Armor!")
-                print(
-                    f"Your max health has increased to "
-                    f"{player.max_health}."
-                )
-
-            else:
+            elif player.money < PAPER_PRICE:
                 print("You do not have enough gold.")
+            else:
+                player.pay_gold(PAPER_PRICE)
+                player.has_paper_armor = True
+                player.update_max_health(PAPER_MAX_HEALTH_BONUS)
+                print(f"You bought Paper Armor! Maximum health: {player.max_health}")
 
-        # ----------------------------------------------------
-        # CHOICE 3: SHARPENED SCISSORS
-        # ----------------------------------------------------
-        elif player_store_choice == '3':
-
+        elif choice == "3":
             if player.has_sharpened_scissors:
                 print("You already own Sharpened Scissors!")
-
-            elif player.money >= SCISSORS_PRICE:
-
-                # Pay for the item.
-                player.money -= SCISSORS_PRICE
-
-                # Mark the item as owned.
+            elif player.money < SCISSORS_PRICE:
+                print("You do not have enough gold.")
+            else:
+                player.pay_gold(SCISSORS_PRICE)
                 player.has_sharpened_scissors = True
-
-                # Apply the maximum-damage bonus.
                 player.update_max_dmg(SCISSORS_MAX_DAMAGE_BONUS)
+                print(f"You bought Sharpened Scissors! Maximum damage: {player.max_damage}")
 
-                print("You bought Sharpened Scissors!")
-                print(
-                    f"Your maximum damage has increased to "
-                    f"{player.max_damage}."
-                )
-
+        elif choice == "4":
+            if player.has_exam_answer_key:
+                print("You already own an Exam Answer Key!")
+            elif player.money < EXAM_ANSWER_KEY_PRICE:
+                print(f"You need {EXAM_ANSWER_KEY_PRICE} gold to buy the Exam Answer Key.")
             else:
-                print("You do not have enough gold.")
+                player.pay_gold(EXAM_ANSWER_KEY_PRICE)
+                player.has_exam_answer_key = True
+                print("You bought the Exam Answer Key!")
+                print("Reveal one enemy move in every battle. You keep the key all game.")
 
-        # ----------------------------------------------------
-        # CHOICE 4: CROWN OF THE THREE HANDS
-        # ----------------------------------------------------
-        elif player_store_choice == '4':
-
-            # Check whether the player already owns the crown.
-            if player.has_crown:
-                print("You already have the Crown of the Three Hands!")
-
-            # Otherwise, check whether the player can afford it.
-            elif player.money >= CROWN_PRICE:
-
-                # Pay for the crown.
-                player.money -= CROWN_PRICE
-
-                # The crown is the game's win condition.
-                player.has_crown = True
-
-                print("You bought the Crown of the Three Hands!")
-                print(
-                    "You now possess the legendary prize of "
-                    "Rock, Paper, Scissors!"
-                )
-
-                # Leave the store immediately after purchasing it.
-                # We do this because it is the win condition of our game.
-                still_shopping = False
-
-            else:
-                print("You do not have enough gold.")
-
-        # ----------------------------------------------------
-        # CHOICE 5: LEAVE
-        # ----------------------------------------------------
-        elif player_store_choice == '5':
-            print("You leave the shop.")
-            still_shopping = False
-
-        # Pause only if the player is staying in the store.
-        if still_shopping:
-            input("Press Enter to continue...")
+        input("Press Enter to continue...")

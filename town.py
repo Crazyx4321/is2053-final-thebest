@@ -44,33 +44,27 @@ def display_stats(player: Player):
     # Display the player's current stats.
     # HINT: Look at the attributes available in the Player class.
     print(f"Money:      {player.money}")
-    print(f"Health:     {player.health}")
+    print(f"Health:     {player.health}/{player.max_health}")
     print(f"Min Damage: {player.min_damage}")
     print(f"Max Damage: {player.max_damage}")
 
-    # Only display INVENTORY if the player owns at least one item.
-    #
-    # HINT:
-    # Use "or" to check the player's item attributes.
-    if (player.has_crown or player.has_paper_armor or player.has_sharpened_scissors or player.has_weighted_rock):
+    items = []
+    if player.has_weighted_rock:
+        items.append("Weighted Rock")
+    if player.has_paper_armor:
+        items.append("Paper Armor")
+    if player.has_sharpened_scissors:
+        items.append("Sharpened Scissors")
+    if player.has_exam_answer_key:
+        items.append("Exam Answer Key")
+    if player.has_crown:
+        items.append("Crown of the Three Hands")
+
+    if items:
         print("\nINVENTORY:")
+        for item in items:
+            print(f"- {item}")
 
-        # Check each item separately.
-        # If the player owns it, display its name.
-
-        if player.has_weighted_rock:
-            print("- Weighted Rock")
-
-        if player.has_paper_armor:
-            print("- Paper Armor")
-
-        if player.has_sharpened_scissors:
-            print("- Sharpened Scissors")
-
-        if player.has_crown:
-            print("- Crown of the Three Hands")
-
-    # Pause before returning to the town menu.
     input("\nPress Enter to continue...")
 
 

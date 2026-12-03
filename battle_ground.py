@@ -266,27 +266,41 @@ def rps(player: Player, enemy: Enemy) -> int:
     """
 
     # Ask the player to choose Rock, Paper, or Scissors.
-    player_rps_choice = input(RPS_MESSAGE)
+    enemy_rps_choice = choose_enemy_move(player, enemy)
+    revealed = False
 
-    # Validate the player's choice.
-    while player_rps_choice not in VALID_RPS_CHOICES:
-        player_rps_choice = input(RPS_REPEAT_MESSAGE)
+    while True:
+        print(RPS_MESSAGE)
+        if not player.has_exam_answer_key:
+            print("Exam Answer Key: not owned")
+        elif enemy.answer_key_used:
+            print("Exam Answer Key: already used this battle")
+        else:
+            print("Enter 4 to use Exam Answer Key (once this battle)")
 
-    # The player's input is currently a string.
-    # Convert it to an integer.
-    player_rps_choice = int(player_rps_choice)
+        if revealed:
+            print(f"Revealed enemy move: {RPS_MAP[enemy_rps_choice]}")
 
-    # Ask the Enemy object to generate its RPS choice.
-    # HINT: Look at the Enemy methods in game_utils.py.
-    enemy_rps_choice = enemy.rps_choice()
+        choice = input("Your choice: ").strip()
+        if choice == "4":
+            if not player.has_exam_answer_key:
+                print("You do not own an Exam Answer Key.")
+            elif enemy.answer_key_used:
+                print("You already used the key in this battle.")
+            else:
+                enemy.answer_key_used = True
+                revealed = True
+            continue
 
-    # Determine who won the round.
-    rps_outcome = determine_rps_winner(
-        player_rps_choice,
-        enemy_rps_choice
-    )
+        if choice not in VALID_RPS_CHOICES:
+            print("Enter 1, 2, or 3 for a move, or 4 for the key.")
+            continue
 
-    return rps_outcome
+        player_rps_choice = int(choice)
+        outcome = determine_rps_winner(player_rps_choice, enemy_rps_choice)
+        player.move_counts[player_rps_choice] += 1
+        enemy.previous_player_move = player_rps_choice
+        return outcome
 
 
 def flee():

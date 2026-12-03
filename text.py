@@ -4,6 +4,7 @@ from constants import (
     PAPER_PRICE,
     SCISSORS_PRICE,
     CROWN_PRICE,
+    EXAM_ANSWER_KEY_PRICE
 )
 
 ###############################################
@@ -177,39 +178,25 @@ Enter "2" to leave the inn
 STORE_MESSAGE = f"""\
 Welcome to the Rock, Paper, Scissors Emporium!
 
-What would you like to buy?
-
-Enter "1" for Weighted Rock             - {ROCK_PRICE} gold
-Enter "2" for Paper Armor               - {PAPER_PRICE} gold
-Enter "3" for Sharpened Scissors        - {SCISSORS_PRICE} gold
-Enter "4" for Crown of the Three Hands  - {CROWN_PRICE} gold
-
+Enter "1" for Weighted Rock       - {ROCK_PRICE} gold
+Enter "2" for Paper Armor         - {PAPER_PRICE} gold
+Enter "3" for Sharpened Scissors  - {SCISSORS_PRICE} gold
+Enter "4" for Exam Answer Key    - {EXAM_ANSWER_KEY_PRICE} gold
 Enter "5" to leave the shop
 
 """
 
-VALID_STORE_CHOICES = [
-    "1",
-    "2",
-    "3",
-    "4",
-    "5",
-]
+VALID_STORE_CHOICES = ["1", "2", "3", "4", "5"]
 
 STORE_REPEAT_MESSAGE = """\
-Sorry, please enter a valid option.
-
-Enter "1" for Weighted Rock
-Enter "2" for Paper Armor
-Enter "3" for Sharpened Scissors
-Enter "4" for Crown of the Three Hands
-Enter "5" to leave the shop
+Please enter 1, 2, 3, 4, or 5.
+1: Weighted Rock
+2: Paper Armor
+3: Sharpened Scissors
+4: Exam Answer Key
+5: Leave
 
 """
 
-ENEMY_CHOICES = [
-    "Urkel"
-    "Godzilla"
-    "King Kong"
-    "Clarg'ar"
-]
+
+# Enemy selection uses the regular enemy, BOUNTY_POOL, and AMBUSH_POOL.
