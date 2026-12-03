@@ -11,6 +11,15 @@ from text import (
 )
 
 from game_utils import Player
+from game_utils import Boss
+from Bounty import (
+    initialize_bounties,
+    display_bounty_board,
+    choose_bounty,
+    create_bounty_enemy,
+)
+from battle_ground import boss_unlocked, run_encounter
+
 
 
 def display_stats(player: Player):
@@ -94,24 +103,42 @@ def chose_what_to_do(player: Player) -> str:
     """
 
     # First, display the player's stats and inventory.
-    display_stats(player)
+    initialize_bounties(player)
 
-    # MAIN_SCREEN contains the placeholder:
-    # ~PLAYERNAME~
-    #
-    # Replace it with the player's actual name.
-    #
-    main_message = MAIN_SCREEN.replace("~PLAYERNAME~", player.name)
-    # HINT:
-    # my_string.replace("old text", "new text")
-    
+    while True:
+        display_stats(player)
+        display_bounty_board(player)
+        print(f"\n{player.name}, what would you like to do?")
+        print("1. Shop")
+        print("2. Fight a regular enemy")
+        print("3. Sleep at the inn")
+        print("4. Choose a bounty")
+        if boss_unlocked(player):
+            print("5. Challenge The Professor")
+        else:
+            print("5. The Professor [LOCKED: complete all 3 bounties]")
+        print("exit. Quit")
 
-    # Display the menu and get the player's choice.
-    game_state = input(main_message)
+        choice = input("Your choice: ").strip().lower()
 
-    # Validate the player's choice.
-    while game_state not in VALID_MAIN_CHOICES:
-        game_state = input(MAIN_REPEAT_MESSAGE)
+        if choice in ("1", "2", "3", "exit"):
+            return choice
 
-    # Return the validated choice to game.py.
-    return game_state
+        if choice == "4":
+            bounty_id = choose_bounty(player)
+            if bounty_id is not None:
+                enemy = create_bounty_enemy(bounty_id)
+                run_encounter(player, enemy, "bounty", bounty_id)
+            continue
+
+        if choice == "5":
+            if not boss_unlocked(player):
+                print("Complete all 3 active bounties before challenging The Professor.")
+                continue
+
+            result = run_encounter(player, Boss(), "boss")
+            if result == "victory":
+                return "boss_won"
+            continue
+
+        print("Please enter 1, 2, 3, 4, 5, or exit.")
