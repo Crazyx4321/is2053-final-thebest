@@ -451,3 +451,60 @@ def battle(player: Player):
 
     # Pause before returning to town.
     input("Press Enter to continue...")
+
+def boss_unlocked(player: Player) -> bool:
+    return (
+        len(player.active_bounties) == 3
+        and len(set(player.active_bounties)) == 3
+        and all(
+            bounty_id in player.completed_bounties
+            for bounty_id in player.active_bounties
+        )
+    )
+
+
+def choose_enemy_move(player: Player, enemy: Enemy) -> int:
+    if enemy.behavior == "professor":
+        if not enemy.phase_two and enemy.health * 2 < enemy.max_health:
+            enemy.phase_two = True
+            print("\nPHASE 2: The Professor opens his gradebook!")
+            print("He is now studying your moves from every battle.")
+
+        if enemy.phase_two:
+            highest_count = max(player.move_counts.values())
+            if highest_count == 0:
+                return random.randint(1, 3)
+
+            favorite_moves = [
+                move for move, count in player.move_counts.items()
+                if count == highest_count
+            ]
+            favorite = random.choice(favorite_moves)
+            counters = {1: 2, 2: 3, 3: 1}
+            return counters[favorite]
+
+        return random.randint(1, 3)
+
+    if enemy.behavior == "mimic":
+        if enemy.previous_player_move is not None:
+            if random.random() < 0.75:
+                return enemy.previous_player_move
+        return random.randint(1, 3)
+
+    if enemy.behavior == "oracle":
+        if enemy.previous_player_move is not None:
+            if random.random() < 0.60:
+                counters = {1: 2, 2: 3, 3: 1}
+                return counters[enemy.previous_player_move]
+        return random.randint(1, 3)
+
+    favorite_moves = {
+        "rock_fan": 1,
+        "paper_fan": 2,
+        "scissors_fan": 3,
+    }
+    if enemy.behavior in favorite_moves:
+        if random.random() < 0.60:
+            return favorite_moves[enemy.behavior]
+
+    return random.randint(1, 3)
