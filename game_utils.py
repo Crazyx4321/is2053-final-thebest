@@ -51,6 +51,10 @@ class Enemy:
             health:int,
             min_damage:int,
             max_damage:int):
+        self.name = name
+        self.health = health
+        self.min_damage = min_damage
+        self.max_damage = max_damage
         self.max_health = health
         self.behavior = "random"
         self.previous_player_move = None
